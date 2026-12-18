@@ -1,7 +1,7 @@
 # Canon Open Questions
 
-> **Version:** 3.7
-> **Last Updated:** 2026-10-14
+> **Version:** 3.8
+> **Last Updated:** 2026-12-08
 > **Status:** Living Document — updated continuously as canon is developed
 
 ---
@@ -35,6 +35,11 @@ Question IDs use the API identifier prefix of the object they concern (e.g. PAR-
 | ORD-005 | Whether the platform handles simultaneous Order placement attempts against the same Agreement atomically — preventing race conditions where two Orders could both reach Processing status simultaneously — is not confirmed. |
 | ORD-006 | Split Billing is enabled at the Agreement level and has implications for Order behaviour. This section requires updating once Split Billing has been canonised in the Agreement canon. |
 | ORD-007 | The `certificates` array on the Order is always empty in observed samples where no Program is assigned to the Product. The full structure of a populated `certificates` entry, which Actors can read it, and whether it is suppressed for any Actor type is not confirmed. See Programs and Certificates canon — pending canonisation. |
+| ORD-008 | The platform treats a Subscription that is scheduled to start like an Active one when it selects the targets of a Termination Order, whereas BR-049 and BR-051 of the Order canon do not include it, because canon has no Scheduled Subscription state. Does canon gain that state, and if so, can a Subscription in it be terminated? |
+| ORD-009 | A Termination Order created without `subscriptions` is rejected while any Subscription of the Agreement is Terminating or Updating, but one created with an explicit list is not. Is the difference intended, or should a busy Subscription elsewhere on the Agreement also block a partial termination? |
+| ORD-010 | Subscriptions that are Suspending or Resuming are skipped silently when a Termination Order selects its targets, whereas Terminating and Updating ones block creation. No reason is recorded. Is the silent skip intended? |
+| ORD-011 | A Termination Order for which no Subscription qualifies is accepted at creation and fails only when placed. Is it intended that creation accepts it, or should creation refuse it? |
+| ORD-012 | The Termination Order selection rules (BR-049 to BR-054) are scoped to the Client, plus the Vendor's narrowing in Draft, while BR-022 is scoped to the Vendor. How an Operations Actor creating a Termination Order on a Client's behalf is scoped is not settled. |
 
 ---
 
@@ -123,6 +128,7 @@ Question IDs use the API identifier prefix of the object they concern (e.g. PAR-
 
 | Version | Date | Author | Notes |
 |---------|------|--------|-------|
+| 3.8 | 2026-12-08 | Anton Hinz / marcerito | Added ORD-008–ORD-012 (Commerce: Order — Scheduled Subscriptions as Termination targets, the Terminating/Updating block applying only without an explicit list, the silent skip of Suspending and Resuming Subscriptions, acceptance of an empty Termination Order at creation, Operations scope of the selection rules). |
 | 3.7 | 2026-10-14 | Anton Hinz / Marcerito | Renewal Orders (Commerce: Order v0.6): four questions raised while drafting were settled with the product side and canonised in Commerce: Order, not tracked — a Processing Renewal Order ends in Failed, never Cancelled (BR-046); a Scheduled Renewal Order whose Subscription expires stays Scheduled until the Vendor cancels it (BR-043); a cancellation declined after the renewal waits for the following renewal (T18); the discrepancy notice of the product design was not built and is recorded as an edge case (§9). |
 | 3.6 | 2026-07-19 | Stu / canon-generate-batch | Billing batch: added BJO-005 (Billing: Journal — possible Operations manual-upload/custom-ledger injection path) and CHG-001 (Billing: Charge — origin of the Consolidated billing type). Billing: Journal Attachment has no open questions. |
 | 3.5 | 2026-07-19 | Stu / canon-generate-batch | Audit batch: added AET-002 (Audit: Event Type — the update endpoint enforces no actor restriction, diverging from the Operations-curated intent; engineering to decide if defect or intended). Audit: Audit Record has no open questions. |
